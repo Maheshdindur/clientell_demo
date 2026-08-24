@@ -52,3 +52,55 @@ export async function analyzeAction(proposedAction) {
   }
   return res.json();
 }
+
+export async function fetchAIExplain(proposedAction, analysisResult) {
+  const res = await fetch('/api/ai/explain', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      proposed_action: proposedAction,
+      analysis_result: analysisResult
+    })
+  });
+  if (!res.ok) {
+    let errMessage = 'AI explanation service is currently unavailable.';
+    try {
+      const errData = await res.json();
+      if (errData?.detail) errMessage = errData.detail;
+    } catch {
+      // fallback to generic message
+    }
+    throw new Error(errMessage);
+  }
+  return res.json();
+}
+
+export async function sendAIChat(proposedAction, analysisResult, messages, question) {
+  const res = await fetch('/api/ai/chat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      proposed_action: proposedAction,
+      analysis_result: analysisResult,
+      messages: messages,
+      question: question
+    })
+  });
+  if (!res.ok) {
+    let errMessage = 'AI chat service is currently unavailable.';
+    try {
+      const errData = await res.json();
+      if (errData?.detail) errMessage = errData.detail;
+    } catch {
+      // fallback to generic message
+    }
+    throw new Error(errMessage);
+  }
+  return res.json();
+}

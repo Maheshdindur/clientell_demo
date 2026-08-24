@@ -121,3 +121,36 @@ class DemoMetadataResponse(BaseModel):
     automations: List[Automation]
     total_automations: int
     objects: List[CRMObject]
+
+
+# ------------------------------------------------------------------------------
+# Phase 5: AI Explanation & Transaction Chat Schemas
+# ------------------------------------------------------------------------------
+class ChatMessage(BaseModel):
+    role: str = Field(..., description="'user' or 'assistant'")
+    content: str = Field(..., description="Message text content")
+
+
+class AIExplainRequest(BaseModel):
+    proposed_action: ProposedAction
+    analysis_result: AnalysisResult
+
+
+class AIExplainResponse(BaseModel):
+    explanation: str
+    status: str = "success"
+
+
+class AIChatRequest(BaseModel):
+    proposed_action: ProposedAction
+    analysis_result: AnalysisResult
+    messages: List[ChatMessage] = Field(
+        default_factory=list,
+        description="Prior conversation history for this transaction.",
+    )
+    question: str = Field(..., description="User's latest follow-up question")
+
+
+class AIChatResponse(BaseModel):
+    answer: str
+    status: str = "success"

@@ -1,11 +1,19 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { fetchHealth, fetchDemoScenarios, fetchDemoMetadata, analyzeAction } from './api';
+import {
+  fetchHealth,
+  fetchDemoScenarios,
+  fetchDemoMetadata,
+  analyzeAction,
+  fetchAIExplain,
+  sendAIChat,
+} from './api';
 import { Header } from './components/Header';
 import { ActionPanel } from './components/ActionPanel';
 import { ResultCard } from './components/ResultCard';
 import { DemoEnvironment } from './components/DemoEnvironment';
 import { DependencyGraph } from './components/DependencyGraph';
 import { CascadeSummary } from './components/CascadeSummary';
+import { AIChatPanel } from './components/AIChatPanel';
 
 export function App() {
   const [apiConnected, setApiConnected] = useState(false);
@@ -23,7 +31,20 @@ export function App() {
   const [isMetadataLoading, setIsMetadataLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // In-Memory Transaction-Scoped AI Conversation Store (cleared on full page reload)
+  // Map of txKey -> { explanation, messages, isLoadingExplanation, isSendingMessage, error }
+  const [conversations, setConversations] = useState({});
+
   const actionPanelRef = useRef(null);
+
+  // Deterministic Transaction Key Generator based on the complete proposed action
+  const getTransactionKey = useCallback((action) => {
+    if (!action) return '';
+    return `${action.object || ''}|${action.field || ''}|${action.proposed_value ?? ''}|${action.affected_record_count ?? 1}`;
+  }, []);
+
+  const currentTxKey = getTransactionKey(proposedAction);
+  const currentConversation = conversations[currentTxKey] || null;
 
   // Initial startup: check health, load scenarios and metadata
   const checkHealthAndLoadScenarios = useCallback(async () => {
@@ -69,7 +90,6 @@ export function App() {
     const found = scenarios.find((s) => s.id === scenarioId);
     if (found && found.suggested_action) {
       setProposedAction(found.suggested_action);
-      // Reset previous results when switching scenario to encourage explicit analysis
       setAnalysisResult(null);
       setError(null);
     }
@@ -89,11 +109,9 @@ export function App() {
       affected_record_count: 1,
     });
 
-    // Clear previous results to prompt user to enter value and click Analyze
     setAnalysisResult(null);
     setError(null);
 
-    // Scroll smoothly to action panel
     if (actionPanelRef.current) {
       actionPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
@@ -106,20 +124,119 @@ export function App() {
     setProposedAction((prev) => ({ ...prev, [key]: value }));
   };
 
-  // Execute Impact Analysis
+  // Trigger AI Explanation for a Transaction Result
+  const triggerAIExplanation = async (action, result, txKey) => {
+    setConversations((prev) => ({
+      ...prev,
+      [txKey]: {
+        ...(prev[txKey] || {}),
+        isLoadingExplanation: true,
+        error: null,
+      },
+    }));
+
+    try {
+      const response = await fetchAIExplain(action, result);
+      setConversations((prev) => ({
+        ...prev,
+        [txKey]: {
+          ...(prev[txKey] || {}),
+          explanation: response.explanation,
+          isLoadingExplanation: false,
+          error: null,
+        },
+      }));
+    } catch (err) {
+      console.warn('AI Explanation unavailable:', err);
+      setConversations((prev) => ({
+        ...prev,
+        [txKey]: {
+          ...(prev[txKey] || {}),
+          isLoadingExplanation: false,
+          error: err.message || 'AI explanation service unavailable.',
+        },
+      }));
+    }
+  };
+
+  // Execute Deterministic Impact Analysis + Orchestrate AI Memory
   const handleAnalyze = async () => {
     setIsLoading(true);
     setError(null);
+    const txKey = getTransactionKey(proposedAction);
+
     try {
+      // 1. Authoritative deterministic analysis
       const result = await analyzeAction(proposedAction);
       setAnalysisResult(result);
       setApiConnected(true);
+
+      // 2. Check if this exact transaction already has an existing AI explanation
+      const existingConv = conversations[txKey];
+      if (!existingConv || !existingConv.explanation) {
+        // First time analyzing this transaction -> request AI explanation
+        triggerAIExplanation(proposedAction, result, txKey);
+      }
     } catch (err) {
       console.error('Analysis error:', err);
       setError(err.message || 'Unable to complete dependency analysis.');
       setAnalysisResult(null);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Handle Follow-Up Chat in Current Transaction
+  const handleSendMessage = async (question) => {
+    const txKey = currentTxKey;
+    if (!analysisResult || !txKey) return;
+
+    const existingMessages = conversations[txKey]?.messages || [];
+    const userMessage = { role: 'user', content: question };
+    const updatedMessages = [...existingMessages, userMessage];
+
+    // Optimistically update conversation with user message
+    setConversations((prev) => ({
+      ...prev,
+      [txKey]: {
+        ...(prev[txKey] || {}),
+        messages: updatedMessages,
+        isSendingMessage: true,
+      },
+    }));
+
+    try {
+      const response = await sendAIChat(
+        proposedAction,
+        analysisResult,
+        existingMessages,
+        question
+      );
+      const assistantMessage = { role: 'assistant', content: response.answer };
+
+      setConversations((prev) => ({
+        ...prev,
+        [txKey]: {
+          ...(prev[txKey] || {}),
+          messages: [...updatedMessages, assistantMessage],
+          isSendingMessage: false,
+        },
+      }));
+    } catch (err) {
+      console.error('AI Chat error:', err);
+      const errorMessage = {
+        role: 'assistant',
+        content: `⚠️ Unable to complete follow-up response: ${err.message || 'Service unavailable'}.`,
+      };
+
+      setConversations((prev) => ({
+        ...prev,
+        [txKey]: {
+          ...(prev[txKey] || {}),
+          messages: [...updatedMessages, errorMessage],
+          isSendingMessage: false,
+        },
+      }));
     }
   };
 
@@ -165,9 +282,22 @@ export function App() {
           />
         </div>
 
-        {/* Middle Section: Deterministic Visual Dependency Graph */}
+        {/* Visual Dependency Graph Section */}
         <div className="graph-section">
           <DependencyGraph analysisResult={analysisResult} />
+        </div>
+
+        {/* AI Explanation & Follow-Up Chat Panel */}
+        <div className="ai-section">
+          <AIChatPanel
+            analysisResult={analysisResult}
+            proposedAction={proposedAction}
+            conversation={currentConversation}
+            onSendMessage={handleSendMessage}
+            onRetryExplanation={() =>
+              analysisResult && triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
+            }
+          />
         </div>
 
         {/* Bottom Section: Traceable Cascade Breakdown & Audit Trail */}
@@ -181,7 +311,7 @@ export function App() {
       {/* Scope & Honesty Footer */}
       <footer className="app-footer">
         <p>
-          <strong>CASCADE</strong> analyzes explicitly modeled automation dependencies in a synthetic CRM environment. It does not simulate Salesforce's complete runtime execution.
+          <strong>CASCADE</strong> analyzes explicitly modeled automation dependencies in a synthetic CRM environment. The deterministic analyzer is authoritative; AI explanations are strictly grounded in deterministic graph findings.
         </p>
       </footer>
     </div>
