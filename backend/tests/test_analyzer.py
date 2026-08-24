@@ -1,9 +1,9 @@
 """Tests for CASCADE deterministic graph analyzer."""
 
 import pytest
-from backend.app.models import ProposedAction, RiskLevel
-from backend.app.demo_data import get_demo_automations
-from backend.app.analyzer import ImpactAnalyzer
+from app.models import ProposedAction, RiskLevel
+from app.demo_data import get_demo_automations
+from app.analyzer import ImpactAnalyzer
 
 
 @pytest.fixture

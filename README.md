@@ -196,10 +196,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # Run backend tests
-PYTHONPATH=. pytest -v
+PYTHONPATH=backend pytest -v
 
 # Start FastAPI server (runs on http://127.0.0.1:8000)
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+PYTHONPATH=backend uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`

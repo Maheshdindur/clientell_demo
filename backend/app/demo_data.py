@@ -1,7 +1,7 @@
 """Deterministic synthetic CRM automation metadata for CASCADE demo scenarios."""
 
 from typing import List
-from backend.app.models import (
+from app.models import (
     Automation,
     AutomationType,
     CRMField,

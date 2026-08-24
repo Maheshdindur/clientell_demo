@@ -2,8 +2,8 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from backend.app.main import app
-from backend.app.models import RiskLevel
+from app.main import app
+from app.models import RiskLevel
 
 
 @pytest.fixture

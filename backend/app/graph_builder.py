@@ -2,7 +2,7 @@
 
 from typing import List, Dict, Any, Optional
 import networkx as nx
-from backend.app.models import Automation
+from app.models import Automation
 
 
 class DependencyGraphBuilder:

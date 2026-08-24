@@ -4,19 +4,19 @@ from typing import List
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.models import (
+from app.models import (
     ProposedAction,
     AnalysisResult,
     HealthResponse,
     DemoScenario,
     DemoMetadataResponse,
 )
-from backend.app.demo_data import (
+from app.demo_data import (
     get_demo_automations,
     get_demo_scenarios,
     get_demo_metadata,
 )
-from backend.app.analyzer import ImpactAnalyzer
+from app.analyzer import ImpactAnalyzer
 
 
 app = FastAPI(
