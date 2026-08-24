@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
 
 export function AIChatPanel({
   analysisResult,
@@ -126,10 +127,8 @@ export function AIChatPanel({
                   <span className="ai-author-role">Initial Analysis Explanation</span>
                 </div>
               </div>
-              <div className="ai-explanation-text">
-                {explanation.split('\n\n').map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
+              <div className="ai-explanation-text markdown-rendered">
+                <ReactMarkdown>{explanation}</ReactMarkdown>
               </div>
             </div>
 
@@ -146,10 +145,12 @@ export function AIChatPanel({
                         {msg.role === 'user' ? 'You' : 'CASCADE AI'}
                       </span>
                     </div>
-                    <div className="chat-msg-body">
-                      {msg.content.split('\n\n').map((para, pIdx) => (
-                        <p key={pIdx}>{para}</p>
-                      ))}
+                    <div className="chat-msg-body markdown-rendered">
+                      {msg.role === 'assistant' ? (
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      ) : (
+                        <div className="user-message-text">{msg.content}</div>
+                      )}
                     </div>
                   </div>
                 ))}

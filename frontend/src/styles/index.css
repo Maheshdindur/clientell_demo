@@ -2027,3 +2027,132 @@ code, .mono {
 .send-icon {
   font-size: 0.75rem;
 }
+
+/* -----------------------------------------------------------------------------
+ * Markdown Rendered Typography in AI Panel
+ * -------------------------------------------------------------------------- */
+
+.markdown-rendered {
+  color: #e2e8f0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4 {
+  color: #ffffff;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.markdown-rendered h1:first-child,
+.markdown-rendered h2:first-child,
+.markdown-rendered h3:first-child,
+.markdown-rendered h4:first-child {
+  margin-top: 0;
+}
+
+.markdown-rendered h1 { font-size: 1.125rem; }
+.markdown-rendered h2 { font-size: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.25rem; }
+.markdown-rendered h3 { font-size: 0.9375rem; }
+.markdown-rendered h4 { font-size: 0.875rem; }
+
+.markdown-rendered p {
+  margin-bottom: 0.75rem;
+}
+
+.markdown-rendered p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-rendered strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.markdown-rendered em {
+  color: #c7d2fe;
+  font-style: italic;
+}
+
+.markdown-rendered ul,
+.markdown-rendered ol {
+  margin: 0.5rem 0 0.75rem 1.25rem;
+  padding: 0;
+}
+
+.markdown-rendered li {
+  margin-bottom: 0.375rem;
+  color: #e2e8f0;
+}
+
+.markdown-rendered li::marker {
+  color: #a78bfa;
+}
+
+.markdown-rendered code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: #38bdf8;
+  background-color: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  padding: 0.125rem 0.375rem;
+  border-radius: 4px;
+}
+
+.markdown-rendered pre {
+  background-color: #0b1120;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.markdown-rendered pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #f1f5f9;
+}
+
+.markdown-rendered blockquote {
+  border-left: 3px solid #a78bfa;
+  margin: 0.75rem 0;
+  padding: 0.375rem 0.75rem;
+  background-color: rgba(167, 139, 250, 0.08);
+  color: #c7d2fe;
+}
+
+.markdown-rendered table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.8125rem;
+}
+
+.markdown-rendered th,
+.markdown-rendered td {
+  border: 1px solid var(--border-default);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-rendered th {
+  background-color: rgba(15, 23, 42, 0.9);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.markdown-rendered tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.user-message-text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
