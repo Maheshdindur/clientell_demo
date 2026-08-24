@@ -2,7 +2,7 @@
 
 import json
 from typing import List
-from app.models import ProposedAction, AnalysisResult, ChatMessage
+from ..models import ProposedAction, AnalysisResult, ChatMessage
 
 SYSTEM_PROMPT = """You are CASCADE AI, an expert CRM automation risk analyst explaining pre-execution impact analysis for AI-driven CRM changes.
 

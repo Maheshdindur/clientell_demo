@@ -4,7 +4,7 @@ from typing import List
 from fastapi import FastAPI, APIRouter, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.models import (
+from .models import (
     ProposedAction,
     AnalysisResult,
     HealthResponse,
@@ -15,14 +15,14 @@ from app.models import (
     AIChatRequest,
     AIChatResponse,
 )
-from app.demo_data import (
+from .demo_data import (
     get_demo_automations,
     get_demo_scenarios,
     get_demo_metadata,
 )
-from app.analyzer import ImpactAnalyzer
-from app.ai.service import AIService
-from app.ai.provider import GroqProviderError
+from .analyzer import ImpactAnalyzer
+from .ai.service import AIService
+from .ai.provider import GroqProviderError
 
 
 app = FastAPI(

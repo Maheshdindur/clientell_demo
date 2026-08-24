@@ -2,7 +2,7 @@
 
 import logging
 from typing import Optional
-from app.models import (
+from ..models import (
     ProposedAction,
     AnalysisResult,
     AIExplainRequest,
