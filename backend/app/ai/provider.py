@@ -16,7 +16,8 @@ class GroqAIProvider:
     """Manages AI completions using the official Groq Python SDK."""
 
     def __init__(self, api_key: Optional[str] = None):
-        self._api_key = api_key or os.getenv("GROQ_API_KEY")
+        raw_key = api_key or os.getenv("GROQ_API_KEY")
+        self._api_key = raw_key.strip() if raw_key else None
         self._client: Optional[Groq] = None
         if self._api_key:
             self._client = Groq(api_key=self._api_key)
@@ -27,12 +28,11 @@ class GroqAIProvider:
         return bool(self._api_key and self._api_key.strip())
 
     def _get_client(self) -> Groq:
-        """Lazily initializes and returns the Groq client instance."""
-        if not self._api_key:
-            # Re-check environment in case it was set at runtime
-            self._api_key = os.getenv("GROQ_API_KEY")
+        """Lazily initializes and returns the Groq client instance with sanitized API key."""
+        raw_key = self._api_key or os.getenv("GROQ_API_KEY")
+        self._api_key = raw_key.strip() if raw_key else None
         
-        if not self._api_key or not self._api_key.strip():
+        if not self._api_key:
             raise GroqProviderError(
                 "GROQ_API_KEY environment variable is not configured. "
                 "AI explanations are disabled, but deterministic analysis remains fully functional."
