@@ -10,10 +10,10 @@ import {
 import { Header } from './components/Header';
 import { ActionPanel } from './components/ActionPanel';
 import { ResultCard } from './components/ResultCard';
-import { DemoEnvironment } from './components/DemoEnvironment';
 import { DependencyGraph } from './components/DependencyGraph';
-import { CascadeSummary } from './components/CascadeSummary';
 import { AIChatPanel } from './components/AIChatPanel';
+import { CascadeSummary } from './components/CascadeSummary';
+import { DemoEnvironment } from './components/DemoEnvironment';
 
 export function App() {
   const [apiConnected, setApiConnected] = useState(false);
@@ -250,7 +250,7 @@ export function App() {
       />
 
       <main className="main-content">
-        {/* Top 2-Column Section: Proposed Action (Left) + Analysis Findings (Right) */}
+        {/* Section 1: Top 2-Column Section (Action Panel + Deterministic Result Card) */}
         <div className="top-grid" ref={actionPanelRef}>
           <div className="grid-left">
             <ActionPanel
@@ -273,33 +273,32 @@ export function App() {
           </div>
         </div>
 
-        {/* Middle Section: Side-by-Side Analysis Workspace (Visual Graph + AI Risk Advisor) */}
-        <div className="workspace-grid">
-          <div className="workspace-graph-col">
-            <DependencyGraph analysisResult={analysisResult} />
-          </div>
-
-          <div className="workspace-ai-col">
-            <AIChatPanel
-              analysisResult={analysisResult}
-              proposedAction={proposedAction}
-              conversation={currentConversation}
-              onSendMessage={handleSendMessage}
-              onRetryExplanation={() =>
-                analysisResult && triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
-              }
-            />
-          </div>
+        {/* Section 2: Full-Width Visual Execution Cascade (Dependency Graph) */}
+        <div className="graph-section">
+          <DependencyGraph analysisResult={analysisResult} />
         </div>
 
-        {/* Traceable Cascade Breakdown & Audit Trail */}
+        {/* Section 3: Full-Width AI Risk Advisor (Groq Explanation & Chat) */}
+        <div className="ai-section">
+          <AIChatPanel
+            analysisResult={analysisResult}
+            proposedAction={proposedAction}
+            conversation={currentConversation}
+            onSendMessage={handleSendMessage}
+            onRetryExplanation={() =>
+              analysisResult && triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
+            }
+          />
+        </div>
+
+        {/* Section 4: Full-Width Cascade Summary & Model Metrics */}
         {analysisResult && (
           <div className="summary-section">
             <CascadeSummary analysisResult={analysisResult} />
           </div>
         )}
 
-        {/* Explore Synthetic Demo Environment Section */}
+        {/* Section 5: Full-Width Synthetic CRM Environment Explorer */}
         <div className="environment-section">
           <DemoEnvironment
             metadata={demoMetadata}
