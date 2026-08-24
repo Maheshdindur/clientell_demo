@@ -1,11 +1,11 @@
 /**
  * Native fetch API client for CASCADE backend services.
+ * Uses uniform relative /api/* paths across both local development (via Vite proxy)
+ * and production (via Vercel Serverless Function rewrites).
  */
 
-const API_BASE = 'http://127.0.0.1:8000';
-
 export async function fetchHealth() {
-  const res = await fetch(`${API_BASE}/health`, {
+  const res = await fetch('/api/health', {
     method: 'GET',
     headers: { 'Accept': 'application/json' }
   });
@@ -16,7 +16,7 @@ export async function fetchHealth() {
 }
 
 export async function fetchDemoScenarios() {
-  const res = await fetch(`${API_BASE}/demo-scenarios`, {
+  const res = await fetch('/api/demo-scenarios', {
     method: 'GET',
     headers: { 'Accept': 'application/json' }
   });
@@ -27,7 +27,7 @@ export async function fetchDemoScenarios() {
 }
 
 export async function fetchDemoMetadata() {
-  const res = await fetch(`${API_BASE}/demo-metadata`, {
+  const res = await fetch('/api/demo-metadata', {
     method: 'GET',
     headers: { 'Accept': 'application/json' }
   });
@@ -38,7 +38,7 @@ export async function fetchDemoMetadata() {
 }
 
 export async function analyzeAction(proposedAction) {
-  const res = await fetch(`${API_BASE}/analyze`, {
+  const res = await fetch('/api/analyze', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

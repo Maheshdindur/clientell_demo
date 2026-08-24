@@ -25,8 +25,10 @@ CASCADE answers:
 
 ```text
 React 18 + @xyflow/react UI (frontend/)
-    ↓ [Native Fetch to http://127.0.0.1:8000]
-FastAPI Layer (backend/app/main.py)
+    ↓ [Native Fetch to relative /api/* paths]
+Vite Dev Proxy (Local) / Vercel Serverless Rewrites (Production)
+    ↓
+FastAPI Layer (backend/app/main.py / api/index.py)
     ↓ [Pydantic Validation via ProposedAction]
 Analyzer Service (backend/app/analyzer.py)
     ↓
@@ -53,63 +55,22 @@ Interactive UI: Risk Badge, Stepper Path, Metrics, & Live DAG
 
 ---
 
-## 🚀 Setup & Startup
-
-### 1. Backend Setup & Startup
-
-```bash
-# Setup Python virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Install backend dependencies
-pip install -r backend/requirements.txt
-
-# Run backend tests (analyzer + API)
-PYTHONPATH=. pytest -v
-
-# Start FastAPI server (runs on http://127.0.0.1:8000)
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
-
-### 2. Frontend Setup & Startup
-
-```bash
-# In a separate terminal, navigate to frontend
-cd frontend
-
-# Install dependencies
-npm install
-
-# Build for production verification
-npm run build
-
-# Start Vite development server (runs on http://127.0.0.1:5173)
-npm run dev
-```
-
-Open `http://127.0.0.1:5173` in your browser to experience the interactive demo.
-
----
-
-## 📡 API Endpoints
+## 📡 API Endpoints (Uniform `/api` Namespace)
 
 | Method | Endpoint | Description | Response Model |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Health check endpoint | `HealthResponse` |
-| `GET` | `/demo-scenarios` | Predefined demo scenarios for UI selection | `List[DemoScenario]` |
-| `GET` | `/demo-metadata` | Summary of synthetic automations & objects | `DemoMetadataResponse` |
-| `POST` | `/analyze` | Run deterministic pre-execution impact analysis | `AnalysisResult` |
+| `GET` | `/api/health` | Health check endpoint | `HealthResponse` |
+| `GET` | `/api/demo-scenarios` | Predefined demo scenarios for UI selection | `List[DemoScenario]` |
+| `GET` | `/api/demo-metadata` | Summary of synthetic automations & objects | `DemoMetadataResponse` |
+| `POST` | `/api/analyze` | Run deterministic pre-execution impact analysis | `AnalysisResult` |
 
 ---
 
-## 🧪 Example Request: `POST /analyze`
+## 🧪 Example Request: `POST /api/analyze`
 
 ### Request (cURL)
 ```bash
-curl -X POST "http://127.0.0.1:8000/analyze" \
+curl -X POST "http://127.0.0.1:8000/api/analyze" \
   -H "Content-Type: application/json" \
   -d '{
     "object": "Opportunity",
@@ -222,24 +183,64 @@ curl -X POST "http://127.0.0.1:8000/analyze" \
 
 ---
 
-## 📊 Predefined Demo Scenarios
+## 💻 Local Development Setup
 
-1. **Safe Action (`Contact.Phone`)**:
-   - Updates `Contact.Phone` triggering isolated `Contact Clean Phone Flow` updating `Contact.CleanPhone`.
-   - Result: `LOW` risk (0 cycles, 0 conflicts, depth = 1).
+### 1. Backend Startup
 
-2. **Multi-Hop Non-Recursive Cascade (`Opportunity.Amount`)**:
-   - `Opportunity.Amount` → `Deal Size Categorizer Flow` → `Opportunity.DealTier` → `Executive Approval Rule` → `Opportunity.ApproverRole`.
-   - Result: Multi-hop cross-field cascade, max depth = 2, `LOW` risk.
+```bash
+# Setup Python virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 
-3. **Primary Recursive Risk (`Opportunity.StageName`)**:
-   - `Opportunity.StageName` triggers `Opportunity Risk Trigger` (writes `Opportunity.RiskLevel`) and `Revenue Status Flow` (writes `Account.CustomerStatus`).
-   - `Opportunity.RiskLevel` triggers `Risk Assessment Flow` (writes `Opportunity.StageName`), closing a cycle.
-   - Result: `HIGH` risk, exact closed loop detected.
+# Install dependencies
+pip install -r requirements.txt
 
-4. **Multiple-Writer Conflict (`Account.Type`)**:
-   - `Account.Type` triggers both `Customer Classification Flow` and `Account Lifecycle Trigger`, both attempting to write `Account.CustomerStatus`.
-   - Result: `HIGH` risk, potential multiple-writer collision detected.
+# Run backend tests
+PYTHONPATH=. pytest -v
 
-5. **Cycle Isolation Verification (`Lead.Status`)**:
-   - An independent cycle in the `Lead` domain (`Lead Scoring Process` ↔ `Lead Status Sync Flow`) is isolated and strictly excluded when analyzing `Opportunity` actions.
+# Start FastAPI server (runs on http://127.0.0.1:8000)
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
+
+### 2. Frontend Startup
+
+```bash
+# In a separate terminal, install dependencies
+npm install --prefix frontend
+
+# Start Vite dev server (runs on http://127.0.0.1:5173)
+npm run dev --prefix frontend
+```
+
+The Vite dev server automatically proxies all `/api/*` calls from `http://127.0.0.1:5173/api/*` to `http://127.0.0.1:8000/api/*`.
+
+---
+
+## ☁️ Vercel Deployment Guide
+
+CASCADE is configured for zero-configuration, single-project full-stack deployment on Vercel:
+- **Vite SPA Frontend**: Built and served from `frontend/dist`.
+- **FastAPI Backend**: Run natively as a Python Serverless Function via `api/index.py` using `vercel.json` rewrites.
+
+### Deployment Steps:
+
+1. **Push to GitHub**:
+   ```bash
+   git add .
+   git commit -m "feat: configure unified Vercel deployment with /api routing"
+   git push origin main
+   ```
+
+2. **Import Project into Vercel**:
+   - Log into [vercel.com](https://vercel.com) and click **"Add New..."** → **"Project"**.
+   - Select your GitHub repository (`cascade`).
+   - Keep default settings (**Root Directory**: `.`, **Framework Preset**: `Vite`).
+   - Click **"Deploy"**.
+
+3. **Automatic Cloud Routing**:
+   - Vercel automatically installs Python dependencies from root `requirements.txt`.
+   - Vercel builds the React frontend via root `package.json` (`npm run build --prefix frontend`).
+   - `vercel.json` routes all `/api/*` requests to the Python serverless function and all other paths to the SPA `index.html`.
+   - **Zero CORS configuration required** because both frontend and API are served on the same origin domain!

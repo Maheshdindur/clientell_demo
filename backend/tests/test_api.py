@@ -15,16 +15,16 @@ def client() -> TestClient:
 class TestCascadeAPI:
 
     def test_health_endpoint(self, client: TestClient):
-        """Verify GET /health returns 200 and valid health schema."""
-        response = client.get("/health")
+        """Verify GET /api/health returns 200 and valid health schema."""
+        response = client.get("/api/health")
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "ok"
         assert data["service"] == "cascade"
 
     def test_get_demo_scenarios(self, client: TestClient):
-        """Verify GET /demo-scenarios returns all expected predefined scenarios."""
-        response = client.get("/demo-scenarios")
+        """Verify GET /api/demo-scenarios returns all expected predefined scenarios."""
+        response = client.get("/api/demo-scenarios")
         assert response.status_code == 200
         scenarios = response.json()
         assert isinstance(scenarios, list)
@@ -46,8 +46,8 @@ class TestCascadeAPI:
             assert "field" in s["suggested_action"]
 
     def test_get_demo_metadata(self, client: TestClient):
-        """Verify GET /demo-metadata returns synthetic CRM environment summary with rich objects and fields."""
-        response = client.get("/demo-metadata")
+        """Verify GET /api/demo-metadata returns synthetic CRM environment summary with rich objects and fields."""
+        response = client.get("/api/demo-metadata")
         assert response.status_code == 200
         data = response.json()
         assert "automations" in data
@@ -80,14 +80,14 @@ class TestCascadeAPI:
         assert "Current stage" in stage_field["description"]
 
     def test_post_analyze_valid_safe_action(self, client: TestClient):
-        """Verify POST /analyze returns 200 and low risk for a safe action."""
+        """Verify POST /api/analyze returns 200 and low risk for a safe action."""
         payload = {
             "object": "Contact",
             "field": "Phone",
             "proposed_value": "+1-555-0199",
             "affected_record_count": 1,
         }
-        response = client.post("/analyze", json=payload)
+        response = client.post("/api/analyze", json=payload)
         assert response.status_code == 200
         data = response.json()
 
@@ -100,14 +100,14 @@ class TestCascadeAPI:
         assert data["risk_level"] == RiskLevel.LOW.value
 
     def test_post_analyze_primary_recursive_scenario(self, client: TestClient):
-        """Verify POST /analyze returns reachable cycle and HIGH risk for Opportunity.StageName."""
+        """Verify POST /api/analyze returns reachable cycle and HIGH risk for Opportunity.StageName."""
         payload = {
             "object": "Opportunity",
             "field": "StageName",
             "proposed_value": "Closed Won",
             "affected_record_count": 500,
         }
-        response = client.post("/analyze", json=payload)
+        response = client.post("/api/analyze", json=payload)
         assert response.status_code == 200
         data = response.json()
 
@@ -133,14 +133,14 @@ class TestCascadeAPI:
         assert data["risk_level"] == RiskLevel.HIGH.value
 
     def test_post_analyze_multiple_writer_scenario(self, client: TestClient):
-        """Verify POST /analyze detects multiple-writer conflicts on Account.Type."""
+        """Verify POST /api/analyze detects multiple-writer conflicts on Account.Type."""
         payload = {
             "object": "Account",
             "field": "Type",
             "proposed_value": "Enterprise Customer",
             "affected_record_count": 15,
         }
-        response = client.post("/analyze", json=payload)
+        response = client.post("/api/analyze", json=payload)
         assert response.status_code == 200
         data = response.json()
 
@@ -154,15 +154,15 @@ class TestCascadeAPI:
         assert data["risk_level"] == RiskLevel.HIGH.value
 
     def test_post_analyze_invalid_payload(self, client: TestClient):
-        """Verify POST /analyze rejects invalid payloads with 422 Unprocessable Entity."""
+        """Verify POST /api/analyze rejects invalid payloads with 422 Unprocessable Entity."""
         # Missing required 'field' property
         invalid_payload = {
             "object": "Opportunity",
             "proposed_value": "Closed Won",
         }
-        response = client.post("/analyze", json=invalid_payload)
+        response = client.post("/api/analyze", json=invalid_payload)
         assert response.status_code == 422
 
         # Completely empty payload
-        response_empty = client.post("/analyze", json={})
+        response_empty = client.post("/api/analyze", json={})
         assert response_empty.status_code == 422

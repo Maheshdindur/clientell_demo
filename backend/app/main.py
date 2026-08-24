@@ -48,27 +48,27 @@ analyzer = ImpactAnalyzer(get_demo_automations())
 
 
 # ------------------------------------------------------------------------------
-# API Endpoints
+# API Endpoints (Uniform /api Namespace)
 # ------------------------------------------------------------------------------
-@app.get("/health", response_model=HealthResponse, tags=["System"])
+@app.get("/api/health", response_model=HealthResponse, tags=["System"])
 def health_check() -> HealthResponse:
     """Returns service health status."""
     return HealthResponse()
 
 
-@app.get("/demo-scenarios", response_model=List[DemoScenario], tags=["Demo"])
+@app.get("/api/demo-scenarios", response_model=List[DemoScenario], tags=["Demo"])
 def list_demo_scenarios() -> List[DemoScenario]:
     """Returns structured metadata for predefined CRM demo scenarios."""
     return get_demo_scenarios()
 
 
-@app.get("/demo-metadata", response_model=DemoMetadataResponse, tags=["Demo"])
+@app.get("/api/demo-metadata", response_model=DemoMetadataResponse, tags=["Demo"])
 def get_metadata() -> DemoMetadataResponse:
     """Returns simplified inspection metadata of the synthetic demo environment."""
     return get_demo_metadata()
 
 
-@app.post("/analyze", response_model=AnalysisResult, tags=["Analysis"])
+@app.post("/api/analyze", response_model=AnalysisResult, tags=["Analysis"])
 def analyze_action(proposed_action: ProposedAction) -> AnalysisResult:
     """Validates proposed CRM action, executes deterministic impact analysis, and returns results."""
     return analyzer.analyze(proposed_action)
