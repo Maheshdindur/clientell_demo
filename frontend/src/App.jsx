@@ -241,6 +241,7 @@ export function App() {
   };
 
   const currentScenario = scenarios.find((s) => s.id === selectedScenarioId);
+  const hasAnalysisData = Boolean(analysisResult || isLoading || error);
 
   return (
     <div className="app-container">
@@ -250,9 +251,9 @@ export function App() {
       />
 
       <main className="main-content">
-        {/* Section 1: Top 2-Column Section (Action Panel + Deterministic Result Card) */}
-        <div className="top-grid" ref={actionPanelRef}>
-          <div className="grid-left">
+        {/* Top Section: Pre-Analysis Full Panel or Top 2-Column Split View */}
+        {!hasAnalysisData ? (
+          <div className="pre-analysis-view" ref={actionPanelRef}>
             <ActionPanel
               scenario={currentScenario}
               selectedScenarioId={selectedScenarioId}
@@ -263,42 +264,59 @@ export function App() {
               isLoading={isLoading}
             />
           </div>
+        ) : (
+          <div className="top-grid" ref={actionPanelRef}>
+            <div className="grid-left">
+              <ActionPanel
+                scenario={currentScenario}
+                selectedScenarioId={selectedScenarioId}
+                onSelectScenario={handleSelectScenario}
+                proposedAction={proposedAction}
+                onActionChange={handleActionChange}
+                onAnalyze={handleAnalyze}
+                isLoading={isLoading}
+              />
+            </div>
 
-          <div className="grid-right">
-            <ResultCard
-              analysisResult={analysisResult}
-              isLoading={isLoading}
-              error={error}
-            />
-          </div>
-        </div>
-
-        {/* Section 2: Full-Width Visual Execution Cascade (Dependency Graph) */}
-        <div className="graph-section">
-          <DependencyGraph analysisResult={analysisResult} />
-        </div>
-
-        {/* Section 3: Full-Width AI Risk Advisor (Groq Explanation & Chat) */}
-        <div className="ai-section">
-          <AIChatPanel
-            analysisResult={analysisResult}
-            proposedAction={proposedAction}
-            conversation={currentConversation}
-            onSendMessage={handleSendMessage}
-            onRetryExplanation={() =>
-              analysisResult && triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
-            }
-          />
-        </div>
-
-        {/* Section 4: Full-Width Cascade Summary & Model Metrics */}
-        {analysisResult && (
-          <div className="summary-section">
-            <CascadeSummary analysisResult={analysisResult} />
+            <div className="grid-right">
+              <ResultCard
+                analysisResult={analysisResult}
+                isLoading={isLoading}
+                error={error}
+              />
+            </div>
           </div>
         )}
 
-        {/* Section 5: Full-Width Synthetic CRM Environment Explorer */}
+        {/* Post-Analysis Workflow Sections (Rendered ONLY when valid analysisResult exists) */}
+        {analysisResult && (
+          <>
+            {/* Section 2: Full-Width Visual Execution Cascade (Dependency Graph) */}
+            <div className="graph-section">
+              <DependencyGraph analysisResult={analysisResult} />
+            </div>
+
+            {/* Section 3: Full-Width AI Risk Advisor (Groq Explanation & Chat) */}
+            <div className="ai-section">
+              <AIChatPanel
+                analysisResult={analysisResult}
+                proposedAction={proposedAction}
+                conversation={currentConversation}
+                onSendMessage={handleSendMessage}
+                onRetryExplanation={() =>
+                  triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
+                }
+              />
+            </div>
+
+            {/* Section 4: Full-Width Cascade Summary & Model Metrics */}
+            <div className="summary-section">
+              <CascadeSummary analysisResult={analysisResult} />
+            </div>
+          </>
+        )}
+
+        {/* Section 5: Synthetic CRM Environment Explorer (Available before and after analysis) */}
         <div className="environment-section">
           <DemoEnvironment
             metadata={demoMetadata}
