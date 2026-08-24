@@ -3,7 +3,7 @@
 from typing import List, Dict, Set, Any, Optional
 import networkx as nx
 
-from app.models import (
+from .models import (
     Automation,
     ProposedAction,
     AnalysisResult,
@@ -13,7 +13,7 @@ from app.models import (
     MultipleWriterConflict,
     RiskLevel,
 )
-from app.graph_builder import DependencyGraphBuilder
+from .graph_builder import DependencyGraphBuilder
 
 
 class ImpactAnalyzer:

@@ -4,19 +4,19 @@ from typing import List
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.models import (
+from .models import (
     ProposedAction,
     AnalysisResult,
     HealthResponse,
     DemoScenario,
     DemoMetadataResponse,
 )
-from app.demo_data import (
+from .demo_data import (
     get_demo_automations,
     get_demo_scenarios,
     get_demo_metadata,
 )
-from app.analyzer import ImpactAnalyzer
+from .analyzer import ImpactAnalyzer
 
 
 app = FastAPI(
