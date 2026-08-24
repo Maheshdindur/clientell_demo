@@ -2156,3 +2156,45 @@ code, .mono {
   line-height: 1.5;
   white-space: pre-wrap;
 }
+
+/* -----------------------------------------------------------------------------
+ * Side-by-Side Analysis Workspace Grid (Option 1)
+ * -------------------------------------------------------------------------- */
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1.5rem;
+  width: 100%;
+  align-items: stretch;
+}
+
+.workspace-graph-col,
+.workspace-ai-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspace-graph-col .graph-card,
+.workspace-ai-col .ai-chat-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-ai-col .ai-chat-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-ai-col .ai-messages-list {
+  max-height: 340px;
+}
+
+@media (max-width: 1120px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -273,7 +273,33 @@ export function App() {
           </div>
         </div>
 
-        {/* Explore Demo Environment Section */}
+        {/* Middle Section: Side-by-Side Analysis Workspace (Visual Graph + AI Risk Advisor) */}
+        <div className="workspace-grid">
+          <div className="workspace-graph-col">
+            <DependencyGraph analysisResult={analysisResult} />
+          </div>
+
+          <div className="workspace-ai-col">
+            <AIChatPanel
+              analysisResult={analysisResult}
+              proposedAction={proposedAction}
+              conversation={currentConversation}
+              onSendMessage={handleSendMessage}
+              onRetryExplanation={() =>
+                analysisResult && triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
+              }
+            />
+          </div>
+        </div>
+
+        {/* Traceable Cascade Breakdown & Audit Trail */}
+        {analysisResult && (
+          <div className="summary-section">
+            <CascadeSummary analysisResult={analysisResult} />
+          </div>
+        )}
+
+        {/* Explore Synthetic Demo Environment Section */}
         <div className="environment-section">
           <DemoEnvironment
             metadata={demoMetadata}
@@ -281,31 +307,6 @@ export function App() {
             isLoading={isMetadataLoading}
           />
         </div>
-
-        {/* Visual Dependency Graph Section */}
-        <div className="graph-section">
-          <DependencyGraph analysisResult={analysisResult} />
-        </div>
-
-        {/* AI Explanation & Follow-Up Chat Panel */}
-        <div className="ai-section">
-          <AIChatPanel
-            analysisResult={analysisResult}
-            proposedAction={proposedAction}
-            conversation={currentConversation}
-            onSendMessage={handleSendMessage}
-            onRetryExplanation={() =>
-              analysisResult && triggerAIExplanation(proposedAction, analysisResult, currentTxKey)
-            }
-          />
-        </div>
-
-        {/* Bottom Section: Traceable Cascade Breakdown & Audit Trail */}
-        {analysisResult && (
-          <div className="summary-section">
-            <CascadeSummary analysisResult={analysisResult} />
-          </div>
-        )}
       </main>
 
       {/* Scope & Honesty Footer */}
